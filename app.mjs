@@ -1,5 +1,5 @@
 import { pack } from "./bitpack.mjs";
-import { initVision, stopCamera } from "./vision.mjs";
+import { initVision, stopCamera } from "./vision.mjs?v=2";
 const $ = (id) => document.getElementById(id);
 const { sin, cos, PI } = Math;
 // Draw a toroidal knot with shaded strands and a slow phase shift.
@@ -41,7 +41,7 @@ function drawWave(t = 0) {
 let last = 0;
 function animate(time) {
   if (
-    time - last > 80 &&
+    time - last > 120 &&
     !document.hidden &&
     !$("home").hidden &&
     scrollY < 800

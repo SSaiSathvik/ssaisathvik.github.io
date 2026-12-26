@@ -27,7 +27,7 @@ async function loadCV() {
         resolve();
       });
     };
-    setTimeout(() => reject(Error("Timeout")), 45000);
+    setTimeout(() => reject(Error("Timeout")), 150000);
   });
   document.head.append(script);
   const resources = await Promise.all(
@@ -131,21 +131,23 @@ export function stopCamera() {
 }
 function fail() {
   stopCamera();
-  status(
-    "Detection unavailable. Check your connection and reload in a recent browser.",
-  );
+  status("Detector could not load. Check your connection. ");
+ const retry=document.createElement("button");retry.textContent="Retry";
+ retry.onclick=()=>location.reload();$("status").append(retry);
 }
 async function photo(file) {
   stopCamera();
   const token = request,
     img = new Image(),
-    url = file ? URL.createObjectURL(file) : "sample.jpg";
+    url = file ? URL.createObjectURL(file) : "portrait.jpg";
   try {
     img.src = url;
     await img.decode();
     if (token !== request) return;
     picture = img;
-    status("Loading detector…");
+    canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+ctx.drawImage(img,0,0);$("counts").replaceChildren();$("rate").textContent="";
+status("Loading OpenCV (11 MB on first visit)…");
     try {
       await ready;
       if (token !== request) return;
@@ -153,7 +155,7 @@ async function photo(file) {
       status(
         file
           ? "Your photo · processed locally"
-          : "NASA sample · processed locally",
+          : "Sample portrait · processed locally",
       );
     } catch {
       fail();
@@ -167,7 +169,7 @@ async function photo(file) {
 export function initVision() {
   if (!ready) {
     ready = loadCV();
-    ready.catch(fail);
+    ready.catch(()=>{if(!$("vision").hidden) fail()});
   }
   photo();
 }

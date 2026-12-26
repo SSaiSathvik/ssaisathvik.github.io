@@ -495,3 +495,5 @@ textarea {
     letter-spacing: 0.05em;
   }
 }
+
+@media(max-width:760px){.item strong,.item span,.panel,article,.row>*{min-width:0;overflow-wrap:anywhere}select,input{max-width:100%}#contact a{margin-right:0}.hero>div{min-width:0}}

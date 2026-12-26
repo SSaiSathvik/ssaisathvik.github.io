@@ -10,4 +10,4 @@ Serve the repository root with `python -m http.server 8000` and visit http://loc
 
 ## Credits
 
-The sample is a JPEG of NASA's public-domain Eileen Collins portrait distributed by scikit-image. The models directory contains gzip-compressed, unmodified OpenCV 4.12.0 Haar XML classifiers for frontal faces, eyes and smiles. Each retains its original notices. See [OpenCV cascade sources](https://github.com/opencv/opencv/tree/4.12.0/data/haarcascades) and [license notices](NOTICES.txt).
+The sample is a synthetic portrait of a fictional Indian man generated with OpenAI image generation. The models directory contains gzip-compressed, unmodified OpenCV 4.12.0 Haar XML classifiers for frontal faces, eyes and smiles. Each retains its original notices. See [OpenCV cascade sources](https://github.com/opencv/opencv/tree/4.12.0/data/haarcascades) and [license notices](NOTICES.txt).
