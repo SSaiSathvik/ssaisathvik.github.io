@@ -180,7 +180,7 @@ button:disabled {
 .cols {
   display: grid;
   gap: 20px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .cols {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -202,7 +202,7 @@ article:hover {
   transform: translateY(-4px);
   border-color: var(--accent);
 }
-article a {
+article > a {
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -232,10 +232,31 @@ article b {
   max-height: 180px;
 }
 article:nth-child(2) .art {
-  background: radial-gradient(ellipse at center, #492c4b, #231d30);
-}
-article:nth-child(3) .art {
   background: radial-gradient(ellipse at center, #143a49, #112330);
+}
+.fallback {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: center;
+  gap: clamp(20px, 3vw, 40px);
+  padding: clamp(16px, 2.3vw, 28px);
+  background: radial-gradient(ellipse at top left, #30233b, #151925 65%);
+}
+.fallback small, .fallback .proof, .fallback figure a { display: block; }
+.fallback .btn { gap: 8px; }
+.fallback figure { margin: 0; }
+.fallback img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid #41495d;
+  border-radius: 10px;
+}
+.fallback figure a:hover img { border-color: var(--accent); }
+.fallback figcaption { margin-top: 8px; color: #c2c9da; font-size: .89rem; }
+@media (max-width: 760px) {
+  .fallback { grid-template-columns: minmax(0, 1fr); }
 }
 .sub {
   margin: 44px 0 18px;
@@ -403,7 +424,7 @@ textarea {
   .cols {
     gap: 14px;
   }
-  article a {
+  article > a {
     padding: 16px;
   }
   .art {

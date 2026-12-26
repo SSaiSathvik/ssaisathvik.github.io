@@ -23,7 +23,7 @@
     <meta name="twitter:title" content="Sai Sathvik Suragani · Software &amp; Machine Learning" />
     <meta name="twitter:description" content="Try a lossless file compressor, explore local AI model fallback and test face tracking in your browser." />
     <title>Sai Sathvik Suragani · Software & machine learning</title>
-    <link rel="stylesheet" href="style.css?v=7" />
+    <link rel="stylesheet" href="style.css?v=8" />
     <link rel="icon" href="mark.svg" />
   </head>
   <body>
@@ -74,20 +74,6 @@
             >
           </article>
           <article>
-            <a href="#vennela"
-              ><div class="art">
-                <svg viewBox="0 0 300 150" aria-hidden="true">
-                  <g id="signal"></g>
-                </svg>
-              </div>
-              <small>Python &nbsp; / &nbsp; FastAPI · Ollama</small>
-              <h3>Vennela <span>↗</span></h3>
-              <strong class="proof">Falls back to a smaller model if the first one times out</strong>
-              <p>Simulate a timeout before or during a reply to see when switching is safe.</p>
-              <b>Try the chat simulation →</b></a
-            >
-          </article>
-          <article>
             <a href="#vision"
               ><div class="art">
                 <svg viewBox="0 0 300 150" aria-hidden="true">
@@ -106,6 +92,22 @@
               <p>Try a photo or webcam feed to see eye regions and possible smiles.</p>
               <b>Run the detector →</b></a
             >
+          </article>
+          <article class="fallback">
+            <div>
+              <small>Python &nbsp; / &nbsp; FastAPI · Ollama</small>
+              <h3>Vennela</h3>
+              <strong class="proof">Falls back to a smaller model if the first one times out</strong>
+              <p>Simulate a timeout before or during a reply to see when Vennela switches from Gemma 3 4B to 1B.</p>
+              <a class="btn" href="#vennela">Try the fallback simulation <span aria-hidden="true">→</span></a>
+            </div>
+            <figure>
+              <a href="demo.gif" target="_blank" rel="noopener" aria-label="Open full-size terminal demo in a new tab">
+                <img src="demo.gif" width="980" height="424" loading="lazy"
+                  alt="Vennela uses Gemma 3 4B, then retries with 1B when 4B is unavailable." />
+              </a>
+              <figcaption>Terminal demo · Simulated Ollama server <span aria-hidden="true">↗</span></figcaption>
+            </figure>
           </article>
         </div>
         <h3 class="sub">More projects</h3>
@@ -377,6 +379,6 @@
     <footer class="wrap">
       © Sai Sathvik Suragani <a href="#home">Back to top ↑</a>
     </footer>
-    <script type="module" src="app.mjs?v=4"></script>
+    <script type="module" src="app.mjs?v=5"></script>
   </body>
 </html>

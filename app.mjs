@@ -68,14 +68,6 @@ for (let i = 0; i < 16; i++) {
     ' 89% 76%)"/>';
 }
 for (let i = 0; i < 30; i++) {
-  const path = Array.from({ length: 201 }, (_, x) => [
-    x + 50,
-    75 + 44 * sin(x / 64) * sin(x / 20 + i * 0.085) * sin(x / 44 + i * 0.11),
-  ]).join(" ");
-  $("signal").innerHTML +=
-    '<polyline points="' +
-    path +
-    '" stroke="#ffacd8" stroke-opacity=".64" fill="none"/>';
   $("lens").innerHTML +=
     '<ellipse cx="150" cy="75" rx="47" ry="21" transform="rotate(' +
     i * 6 +
