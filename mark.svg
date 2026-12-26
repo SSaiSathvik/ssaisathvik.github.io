@@ -1,1 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#a69aff"/><path fill="none" stroke="#101222" stroke-width="4" d="M29 11H15l-5 8h20l-5 10H10"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <defs>
+    <linearGradient id="fold" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#7865ea"/>
+      <stop offset=".52" stop-color="#b8afff"/>
+      <stop offset="1" stop-color="#426ba7"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#fold)" d="M5 13 14 11 30 19Q35 21 35 27L26 29 10 21Q5 19 5 13Z"/>
+  <path fill="#c6beff" d="M5 13C5 6 10 2 17 2H37L31 10H18Q14 10 14 14V23L10 21Q5 19 5 13Z"/>
+  <path fill="#68dfd6" d="M35 27C35 34 30 38 23 38H3L9 30H22Q26 30 26 26V17L30 19Q35 21 35 27Z"/>
+</svg>

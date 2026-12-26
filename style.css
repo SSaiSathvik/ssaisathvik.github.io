@@ -467,6 +467,7 @@ textarea {
   }
   .brand img {
     width: 26px;
+    height: 26px;
   }
   section {
     padding: 34px 0;
@@ -502,7 +503,8 @@ textarea {
 }
 @media (max-width: 375px) {
   .brand img {
-    display: none;
+    width: 22px;
+    height: 22px;
   }
   .row {
     gap: 7px;
@@ -532,4 +534,13 @@ article .proof + p {margin-top:8px}
 @media (max-width: 480px) {
   .hero .row { gap: 7px; }
   .hero .row a { padding: 10px 7px; font-size: .81rem; }
+}
+@media (max-width: 359px) {
+  nav div {
+    gap: 9px;
+    font-size: 0.75rem;
+  }
+  .brand {
+    font-size: 0.9rem;
+  }
 }
