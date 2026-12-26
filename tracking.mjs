@@ -96,3 +96,66 @@ export class Tracker {
     return hits;
   }
 }
+
+export class HaarFilter {
+  previous = [];
+  update(hits, live) {
+    // Cascade output is grouped by parent face, followed by its features.
+    const output = [],
+      current = [];
+    for (let i = 0; i < hits.length;) {
+      const face = hits[i++],
+        [x, y, w, h] = face;
+      if (face[4] !== 0) continue;
+      output.push(face);
+      const best = [];
+      while (i < hits.length && hits[i][4] !== 0) {
+        const box = hits[i++],
+          [a, b, c, d, k] = box;
+        const u = (a + c / 2 - x) / w,
+          v = (b + d / 2 - y) / h,
+          size = c / w;
+        const slot = k === 2 ? 2 : Number(u > 0.5);
+        if (
+          k === 1 &&
+          (Math.abs(u - 0.5) < 0.055 ||
+            Math.abs(u - 0.5) > 0.4 ||
+            v < 0.17 ||
+            v > 0.55 ||
+            size < 0.1 ||
+            size > 0.42)
+        )
+          continue;
+        if (
+          k === 2 &&
+          (Math.abs(u - 0.5) > 0.18 ||
+            v < 0.58 ||
+            v > 0.93 ||
+            size < 0.26 ||
+            size > 0.85)
+        )
+          continue;
+        const score = Math.hypot(
+          u - [0.3, 0.7, 0.5][slot],
+          v - (slot === 2 ? 0.76 : 0.38),
+        );
+        if (!best[slot] || score < best[slot].score)
+          best[slot] = { box, score };
+      }
+      for (const eye of best.slice(0, 2)) if (eye) output.push(eye.box);
+      if (best[2]) {
+        if (
+          !live ||
+          this.previous.some(
+            ([a, b, c]) =>
+              Math.abs(c - w) < w * 0.3 && Math.hypot(a - x, b - y) < w * 0.3,
+          )
+        )
+          output.push(best[2].box);
+        current.push(face);
+      }
+    }
+    this.previous = current;
+    return output;
+  }
+}

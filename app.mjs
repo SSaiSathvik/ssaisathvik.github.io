@@ -1,5 +1,5 @@
 import { pack } from "./bitpack.mjs";
-import { initVision, stopCamera } from "./vision.mjs?v=3";
+import { initVision, stopCamera } from "./vision.mjs?v=4";
 const $ = (id) => document.getElementById(id);
 const { sin, cos, PI } = Math;
 // Draw a toroidal knot with shaded strands and a slow phase shift.

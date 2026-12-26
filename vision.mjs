@@ -1,4 +1,4 @@
-import { Tracker } from "./tracking.mjs";
+import { Tracker, HaarFilter } from "./tracking.mjs?v=4";
 const $ = (id) => document.getElementById(id);
 const canvas = $("screen"),
   ctx = canvas.getContext("2d", { willReadFrequently: true }),
@@ -20,15 +20,19 @@ let mesh,
   boxesFor;
 const base = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21";
 async function setup(kind, live) {
-  if (kind === "haar") {
+  if (kind !== "mesh") {
     if (!haar) {
       const module = await import("./haar.mjs");
       await module.loadCV();
       haar = module.haarBoxes;
     }
-    return haar;
+    const filter = new HaarFilter();
+    return kind === "haar" ? haar : (frame) => filter.update(haar(frame), live);
   }
   if (!mesh) {
+    const gl = document.createElement("canvas").getContext("webgl2");
+    if (!gl) throw Error("WebGL unavailable");
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
     const { FaceLandmarker, FilesetResolver } = await import(
       base + "/vision_bundle.mjs"
     );
@@ -128,7 +132,20 @@ export function stopCamera() {
   boxesFor = null;
   clear();
 }
+function fallback() {
+  engine.value = "filtered";
+  $("compat").hidden = false;
+  $("sensitivityLabel").hidden = true;
+  if ($("scale").value === "640") $("scale").value = "400";
+  status("Loading OpenCV…");
+}
 function fail(id, error) {
+  if (id === request && engine.value === "mesh" && boxesFor) {
+    fallback();
+    if (stream) play(++request);
+    else if (picture) showPhoto(picture, pictureLabel);
+    return;
+  }
   if (id !== request) return;
   console.error("Detector initialization or inference failed", error);
   stopCamera();
@@ -140,11 +157,20 @@ function fail(id, error) {
 }
 async function prepare(id, live) {
   const kind = engine.value;
-  $("sensitivityLabel").hidden = kind === "haar";
+  $("sensitivityLabel").hidden = kind !== "mesh";
   boxesFor = null;
-  status("Loading " + (kind === "haar" ? "OpenCV" : "MediaPipe") + "…");
+  status("Loading " + (kind !== "mesh" ? "OpenCV" : "MediaPipe") + "…");
   // Serialize mode switches so a late model load cannot overwrite a newer selection.
-  const job = loading.then(() => (id === request ? setup(kind, live) : null));
+  const job = loading.then(async () => {
+    if (id !== request) return null;
+    try {
+      return await setup(kind, live);
+    } catch (error) {
+      if (kind !== "mesh" || id !== request) throw error;
+      fallback();
+      return setup("filtered", live);
+    }
+  });
   loading = job.catch(() => {});
   const run = await job;
   if (id !== request) return false;
@@ -218,7 +244,9 @@ async function play(id) {
       "Camera on · " +
         (engine.value === "mesh"
           ? "landmark tracking"
-          : "original Haar detection"),
+          : engine.value === "filtered"
+            ? "filtered OpenCV"
+            : "original Haar detection"),
     );
     nextFrame(id);
   } catch (e) {
@@ -226,6 +254,7 @@ async function play(id) {
   }
 }
 engine.onchange = () => {
+  $("compat").hidden = true;
   if (stream) {
     tracker = new Tracker();
     clear();
