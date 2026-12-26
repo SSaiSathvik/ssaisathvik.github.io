@@ -507,3 +507,8 @@ article .proof + p {margin-top:8px}
 .study dt {color:#79e4d7;font-weight:650}
 .study dd {margin:5px 0 0;color:#c2c9da;max-width:62ch}
 @media(max-width:700px){.study dl{grid-template-columns:1fr;gap:16px}.hero .row a{padding:10px 11px;font-size:.86rem}}
+
+@media (max-width: 480px) {
+  .hero .row { gap: 7px; }
+  .hero .row a { padding: 10px 7px; font-size: .81rem; }
+}
