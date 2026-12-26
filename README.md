@@ -1,2 +1,13 @@
-# ssaisathvik.github.io
-Sai Sathvik Suragani • Software engineering and machine learning portfolio with interactive OpenCV, compression and local AI demos.
+# Sai Sathvik Suragani · Portfolio
+
+[Visit the site](https://ssaisathvik.github.io/) · [BitPack](https://ssaisathvik.github.io/#bitpack) · [Vennela](https://ssaisathvik.github.io/#vennela) · [Face detection](https://ssaisathvik.github.io/#vision)
+
+Serve the repository root with `python -m http.server 8000` and visit http://localhost:8000/. Use a modern browser with WebAssembly and DecompressionStream. Camera access requires localhost or HTTPS.
+
+- BitPack encodes BPK1 archives locally in JavaScript. The demo limits input to 2 MiB. Use the [C17 command line tool](https://github.com/SSaiSathvik/BitPack) to decompress them.
+- Vennela demonstrates routing with three scripted scenarios. [The Python app](https://github.com/SSaiSathvik/Vennela) uses local Ollama models.
+- The [vision demo](https://github.com/SSaiSathvik/Face-and-Eye-Detection) loads integrity-checked OpenCV.js 4.12.0 from jsDelivr on demand. Webcam access starts only on request. Image pixels stay in the browser. Switching tabs or leaving the demo stops capture.
+
+## Credits
+
+The sample is a JPEG of NASA's public-domain Eileen Collins portrait distributed by scikit-image. The models directory contains gzip-compressed, unmodified OpenCV 4.12.0 Haar XML classifiers for frontal faces, eyes and smiles. Each retains its original notices. See [OpenCV cascade sources](https://github.com/opencv/opencv/tree/4.12.0/data/haarcascades) and [license notices](NOTICES.txt).
