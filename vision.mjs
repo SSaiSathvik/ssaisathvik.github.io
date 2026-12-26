@@ -1,176 +1,187 @@
+import { Tracker } from "./tracking.mjs";
 const $ = (id) => document.getElementById(id);
+const canvas = $("screen"),
+  ctx = canvas.getContext("2d", { willReadFrequently: true }),
+  camera = $("camera");
+const start = $("start"),
+  engine = $("engine"),
+  sensitivity = $("sensitivity");
 let stream,
-  timer,
-  ready,
-  cv,
-  models,
+  frameId,
+  picture,
+  pictureLabel,
   request = 0,
-  picture;
-const camera = $("camera"),
-  canvas = $("screen"),
-  ctx = canvas.getContext("2d", { willReadFrequently: true });
-function status(msg) {
-  $("status").textContent = msg;
-}
-async function loadCV() {
-  const script = document.createElement("script");
-  script.src =
-    "https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.12.0-release.1/dist/opencv.js";
-  script.integrity =
-    "sha384-i8A4fJEsRcMFMyEEDNri/2MR12DhkFLlUF+9oxUrxs6prIcRj7YtWAQ1OJ+iE0C7";
-  script.crossOrigin = "anonymous";
-  const runtime = new Promise((resolve, reject) => {
-    script.onerror = reject;
-    script.onload = () => {
-      window.cv.then((lib) => {
-        cv = lib;
-        resolve();
-      });
-    };
-    setTimeout(() => reject(Error("Timeout")), 150000);
-  });
-  document.head.append(script);
-  const resources = await Promise.all(
-    ["frontalface_default", "eye", "smile"].map(async (key) => {
-      const res = await fetch("models/" + key + ".bin");
-      if (!res.ok) throw Error(key);
-      const raw = res.body.pipeThrough(new DecompressionStream("gzip"));
-      return [
-        key + ".xml",
-        new Uint8Array(await new Response(raw).arrayBuffer()),
-      ];
-    }),
-  );
-  await runtime;
-  models = resources.map(([file, data]) => {
-    cv.FS_createDataFile("/", file, data, true, false, false);
-    const cc = new cv.CascadeClassifier();
-    if (!cc.load("/" + file)) throw Error(file);
-    return cc;
-  });
-  $("start").disabled = false;
-}
-function detect(gray, index, dx = 0, dy = 0) {
-  const boxes = new cv.RectVector(),
-    hits = [];
-  try {
-    models[index].detectMultiScale(
-      gray,
-      boxes,
-      [1.3, 1.1, 1.7][index],
-      [5, 3, 20][index],
-      0,
-      new cv.Size(0, 0),
-      new cv.Size(0, 0),
-    );
-    for (let i = 0; i < boxes.size(); i++) {
-      const r = boxes.get(i);
-      hits.push([r.x + dx, r.y + dy, r.width, r.height, index]);
-      if (index === 0) {
-        const region = gray.roi(r);
-        try {
-          hits.push(
-            ...detect(region, 1, r.x, r.y),
-            ...detect(region, 2, r.x, r.y),
-          );
-        } finally {
-          region.delete();
-        }
-      }
+  tracker = new Tracker(),
+  sourceTime = -1;
+let mesh,
+  haar,
+  mode = "IMAGE",
+  loading = Promise.resolve(),
+  boxesFor;
+const base = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21";
+async function setup(kind, live) {
+  if (kind === "haar") {
+    if (!haar) {
+      const module = await import("./haar.mjs");
+      await module.loadCV();
+      haar = module.haarBoxes;
     }
-    return hits;
-  } finally {
-    boxes.delete();
+    return haar;
   }
+  if (!mesh) {
+    const { FaceLandmarker, FilesetResolver } = await import(
+      base + "/vision_bundle.mjs"
+    );
+    const files = await FilesetResolver.forVisionTasks(base + "/wasm");
+    mesh = await FaceLandmarker.createFromOptions(files, {
+      baseOptions: {
+        modelAssetPath:
+          "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+        delegate: "CPU",
+      },
+      runningMode: "IMAGE",
+      numFaces: 3,
+      outputFaceBlendshapes: true,
+      minFaceDetectionConfidence: 0.62,
+      minFacePresenceConfidence: 0.62,
+      minTrackingConfidence: 0.6,
+    });
+  }
+  const next = live ? "VIDEO" : "IMAGE";
+  if (mode !== next) {
+    await mesh.setOptions({ runningMode: next });
+    mode = next;
+  }
+  return (frame) => {
+    const now = performance.now();
+    const result = live ? mesh.detectForVideo(frame, now) : mesh.detect(frame);
+    return tracker.update(
+      result,
+      frame.width,
+      frame.height,
+      Number(sensitivity.value),
+      live,
+      now,
+    );
+  };
+}
+function status(text) {
+  $("status").textContent = text;
+}
+function clear() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  $("counts").replaceChildren();
+  $("rate").textContent = "";
+}
+function paint(src) {
+  const w = src.videoWidth || src.naturalWidth,
+    h = src.videoHeight || src.naturalHeight;
+  const factor = Math.min(Number($("scale").value) / w, 1024 / h);
+  const width = Math.max(1, Math.round(w * factor)),
+    height = Math.max(1, Math.round(h * factor));
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+    tracker = new Tracker();
+  }
+  ctx.drawImage(src, 0, 0, width, height);
 }
 function draw(src) {
-  const start = performance.now(),
-    w = src.videoWidth || src.naturalWidth,
-    h = src.videoHeight || src.naturalHeight;
-  const scale = Math.min(Number($("scale").value) / w, 850 / h);
-  canvas.width = Math.max(1, Math.round(w * scale));
-  canvas.height = Math.max(1, Math.round(h * scale));
-  ctx.drawImage(src, 0, 0, canvas.width, canvas.height);
-  const rgba = cv.imread(canvas),
-    gray = new cv.Mat();
-  try {
-    cv.cvtColor(rgba, gray, cv.COLOR_RGBA2GRAY);
-    const counts = [0, 0, 0];
-    for (const [x, y, width, height, kind] of detect(gray, 0)) {
-      counts[kind]++;
-      ctx.strokeStyle = ["#327dff", "#24f08a", "#ff3b55"][kind];
-      ctx.lineWidth = 2;
-      ctx.strokeRect(x, y, width, height);
-    }
-    $("counts").replaceChildren(
-      ...counts.map((num, i) => {
-        const node = document.createElement("span");
-        node.textContent = ["Faces", "Eyes", "Smiles"][i] + " " + num;
-        return node;
-      }),
-    );
-    $("rate").textContent =
-      canvas.width +
-      " × " +
-      canvas.height +
-      " · " +
-      Math.round(performance.now() - start) +
-      " ms per frame";
-  } finally {
-    gray.delete();
-    rgba.delete();
+  const before = performance.now();
+  paint(src);
+  const counts = [0, 0, 0];
+  for (const [x, y, w, h, kind] of boxesFor(canvas)) {
+    counts[kind]++;
+    ctx.strokeStyle = ["#327dff", "#24f08a", "#ff3b55"][kind];
+    ctx.lineWidth = Math.max(2, canvas.width / 260);
+    ctx.strokeRect(x, y, w, h);
   }
+  const root = $("counts");
+  counts.forEach((num, i) => {
+    let node = root.children[i];
+    if (!node) {
+      node = document.createElement("span");
+      root.append(node);
+    }
+    const label = ["Faces", "Eyes", "Smiles"][i] + " " + num;
+    if (node.textContent !== label) node.textContent = label;
+  });
+  $("rate").textContent =
+    canvas.width +
+    " × " +
+    canvas.height +
+    " · " +
+    Math.round(performance.now() - before) +
+    " ms per frame";
 }
 export function stopCamera() {
   ++request;
-  clearTimeout(timer);
-  stream?.getTracks().forEach((track) => track.stop());
+  if (camera.cancelVideoFrameCallback) camera.cancelVideoFrameCallback(frameId);
+  cancelAnimationFrame(frameId);
+  stream?.getTracks().forEach((t) => t.stop());
   stream = null;
   camera.srcObject = null;
-  $("start").textContent = "Start camera";
+  tracker = new Tracker();
+  sourceTime = -1;
+  start.textContent = "Start camera";
+  start.disabled = false;
+  boxesFor = null;
+  clear();
 }
-function fail() {
+function fail(id, error) {
+  if (id !== request) return;
+  console.error("Detector initialization or inference failed", error);
   stopCamera();
-  status("Detector could not load. Check your connection. ");
- const retry=document.createElement("button");retry.textContent="Retry";
- retry.onclick=()=>location.reload();$("status").append(retry);
+  status("Detection unavailable. Try the other detector or reload. ");
+  const retry = document.createElement("button");
+  retry.textContent = "Reload";
+  retry.onclick = () => location.reload();
+  $("status").append(retry);
+}
+async function prepare(id, live) {
+  const kind = engine.value;
+  $("sensitivityLabel").hidden = kind === "haar";
+  boxesFor = null;
+  status("Loading " + (kind === "haar" ? "OpenCV" : "MediaPipe") + "…");
+  // Serialize mode switches so a late model load cannot overwrite a newer selection.
+  const job = loading.then(() => (id === request ? setup(kind, live) : null));
+  loading = job.catch(() => {});
+  const run = await job;
+  if (id !== request) return false;
+  boxesFor = run;
+  return true;
+}
+async function showPhoto(img, label) {
+  stopCamera();
+  const id = request;
+  picture = img;
+  pictureLabel = label;
+  paint(img);
+  try {
+    if (!(await prepare(id, false))) return;
+    draw(img);
+    status(label + " · processed locally");
+  } catch (e) {
+    fail(id, e);
+  }
 }
 async function photo(file) {
   stopCamera();
-  const token = request,
+  const id = request,
     img = new Image(),
     url = file ? URL.createObjectURL(file) : "portrait.jpg";
   try {
     img.src = url;
     await img.decode();
-    if (token !== request) return;
-    picture = img;
-    canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
-ctx.drawImage(img,0,0);$("counts").replaceChildren();$("rate").textContent="";
-status("Loading OpenCV (11 MB on first visit)…");
-    try {
-      await ready;
-      if (token !== request) return;
-      draw(img);
-      status(
-        file
-          ? "Your photo · processed locally"
-          : "Sample portrait · processed locally",
-      );
-    } catch {
-      fail();
-    }
+    if (id === request)
+      await showPhoto(img, file ? "Your photo" : "Sample portrait");
   } catch {
-    status("Could not read this image. Choose a JPEG, PNG or WebP file.");
+    if (id === request) status("Choose a readable JPEG, PNG or WebP file.");
   } finally {
     if (file) URL.revokeObjectURL(url);
   }
 }
 export function initVision() {
-  if (!ready) {
-    ready = loadCV();
-    ready.catch(()=>{if(!$("vision").hidden) fail()});
-  }
   photo();
 }
 $("sample").onclick = () => photo();
@@ -179,19 +190,66 @@ $("photo").onchange = (e) => {
   if (file) photo(file);
   e.target.value = "";
 };
-$("scale").onchange = () => {
-  if (!stream && models && picture) draw(picture);
+$("scale").onchange = sensitivity.onchange = () => {
+  tracker = new Tracker();
+  if (!stream && boxesFor && picture) draw(picture);
 };
-$("start").onclick = async () => {
+function nextFrame(id) {
+  const tick = () => {
+    if (id !== request || !stream) return;
+    try {
+      if (camera.readyState >= 2 && camera.currentTime !== sourceTime) {
+        sourceTime = camera.currentTime;
+        draw(camera);
+      }
+      nextFrame(id);
+    } catch (e) {
+      fail(id, e);
+    }
+  };
+  frameId = camera.requestVideoFrameCallback
+    ? camera.requestVideoFrameCallback(tick)
+    : requestAnimationFrame(tick);
+}
+async function play(id) {
+  try {
+    if (!(await prepare(id, true))) return;
+    status(
+      "Camera on · " +
+        (engine.value === "mesh"
+          ? "landmark tracking"
+          : "original Haar detection"),
+    );
+    nextFrame(id);
+  } catch (e) {
+    fail(id, e);
+  }
+}
+engine.onchange = () => {
   if (stream) {
+    tracker = new Tracker();
+    clear();
+    play(++request);
+  } else if (picture) showPhoto(picture, pictureLabel);
+  else photo();
+};
+start.disabled = false;
+start.onclick = async () => {
+  if (stream || start.textContent === "Cancel camera") {
     photo();
     return;
   }
-  const id = ++request;
+  stopCamera();
+  const id = request;
+  start.textContent = "Cancel camera";
   status("Waiting for camera permission…");
   try {
     const media = await navigator.mediaDevices.getUserMedia({
-      video: { width: { ideal: 640 } },
+      video: {
+        width: { ideal: 1280 },
+        height: { ideal: 720 },
+        facingMode: { ideal: "user" },
+      },
       audio: false,
     });
     if (id !== request) {
@@ -200,23 +258,12 @@ $("start").onclick = async () => {
     }
     stream = media;
     camera.srcObject = media;
-    await camera.play();
-    if (id !== request) return;
-    $("start").textContent = "Stop camera";
-    status("Camera on · live local detection");
+    start.textContent = "Stop camera";
     media.getVideoTracks()[0].onended = () => {
-      if (request === id) photo();
+      if (stream === media) photo();
     };
-    function tick() {
-      if (request !== id) return;
-      try {
-        draw(camera);
-        timer = setTimeout(tick, 45);
-      } catch {
-        fail();
-      }
-    }
-    tick();
+    await camera.play();
+    if (id === request) await play(id);
   } catch {
     if (id === request) {
       stopCamera();
@@ -228,9 +275,6 @@ window.addEventListener("pagehide", stopCamera);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && !$("vision").hidden) {
     stopCamera();
-    canvas.width = canvas.width;
-    $("counts").replaceChildren();
-    $("rate").textContent = "";
     status("Paused. Choose a photo or restart the camera.");
   }
 });

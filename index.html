@@ -89,7 +89,7 @@
                   />
                 </svg>
               </div>
-              <small>OpenCV &nbsp; / &nbsp; Computer vision</small>
+              <small>MediaPipe &nbsp; / &nbsp; OpenCV</small>
               <h3>Face & eye detection <span>↗</span></h3>
               <p>
                 Detect faces, eyes and smiles in a photo or webcam feed. Image
@@ -104,7 +104,9 @@
           class="item"
           href="https://github.com/SSaiSathvik/Melanoma-Detection-EfficientNet"
           ><strong>Melanoma classification</strong
-          ><span>EfficientNet-B1 · ISIC 2019 training and separate PH² evaluation</span
+          ><span
+            >EfficientNet-B1 · ISIC 2019 training and separate PH²
+            evaluation</span
           ><b>Results ↗</b></a
         >
         <a
@@ -130,22 +132,32 @@
           <div>
             <h3>Computer Science & Engineering</h3>
             <p>
-              B.Tech, 2026 · YSR Engineering College of Yogi Vemana University · 8.11/10 CGPA
+              B.Tech, 2026 · YSR Engineering College of Yogi Vemana University ·
+              8.11/10 CGPA
             </p>
             <h3>Internships</h3>
-<p><strong>INNOVATE by HEXAIND</strong> · Dec 2025 – Apr 2026<br>AI/ML Intern · Real-time face and eye detection with OpenCV</p>
-<p><strong>Internship Studio</strong> · May – Aug 2024<br>Machine Learning Intern · Breast cancer classification with Keras</p>
-<p><strong>InternPe</strong> · Apr – May 2024<br>AI/ML Intern · Used car price prediction with linear regression</p>
+            <p>
+              <strong>INNOVATE by HEXAIND</strong> · Dec 2025 – Apr 2026<br />AI/ML
+              Intern · Real-time face and eye detection with OpenCV
+            </p>
+            <p>
+              <strong>Internship Studio</strong> · May – Aug 2024<br />Machine
+              Learning Intern · Breast cancer classification with Keras
+            </p>
+            <p>
+              <strong>InternPe</strong> · Apr – May 2024<br />AI/ML Intern ·
+              Used car price prediction with linear regression
+            </p>
             <a href="https://doi.org/10.38124/ijisrt/26feb510"
               >Read our review of skin cancer detection methods ↗</a
             >
           </div>
           <div>
             <h3>Technical skills</h3>
-<p>Python, C, SQL and MySQL</p>
-<p>TensorFlow, Keras, scikit-learn, OpenCV, NumPy and pandas</p>
-<p>FastAPI, Ollama, Git and pytest</p>
-<h3>Competitions</h3>
+            <p>Python, C, SQL and MySQL</p>
+            <p>TensorFlow, Keras, scikit-learn, OpenCV, NumPy and pandas</p>
+            <p>FastAPI, Ollama, Git and pytest</p>
+            <h3>Competitions</h3>
             <p>Winner · Dazzle Coding at Cynosure 2K24</p>
             <p>Winner · IoT workshop coding competition at YANTRA 2K24</p>
             <p>Finalist · HACKADEMIA 2K24, a 24-hour national hackathon</p>
@@ -265,7 +277,7 @@
         >
       </section>
       <section id="vision" hidden>
-        <small>Computer vision &nbsp; / &nbsp; OpenCV.js</small>
+        <small>Computer vision &nbsp; / &nbsp; Live tracking</small>
         <h2>Face & eye detection</h2>
         <p>
           Try a sample, choose an image or enable your camera. Nothing is
@@ -282,7 +294,7 @@
             ><video id="camera" muted playsinline hidden></video>
           </div>
           <div class="panel">
-            <p id="status" role="status">Loading OpenCV…</p>
+            <p id="status" role="status">Loading detector…</p>
             <div id="counts" class="row"></div>
             <label
               >Choose a photo<input
@@ -291,11 +303,25 @@
                 accept="image/png,image/jpeg,image/webp"
             /></label>
             <label
+              >Detector<select id="engine">
+                <option value="mesh">MediaPipe · Face landmarks</option>
+                <option value="haar">OpenCV · Original Haar cascades</option>
+              </select></label
+            >
+            <label id="sensitivityLabel"
+              >Smile sensitivity<select id="sensitivity">
+                <option value="0.55">Balanced</option>
+                <option value="0.75">Strict · fewer false positives</option>
+                <option value="0.35">Sensitive · subtle smiles</option>
+              </select></label
+            >
+            <label
               >Analysis width<select id="scale">
                 <option>400</option>
                 <option>320</option>
                 <option>512</option>
-                <option>640</option>
+                <option selected>640</option>
+                <option>960</option>
               </select></label
             >
             <div class="row">
@@ -303,16 +329,19 @@
               ><button id="start" class="btn" disabled>Start camera</button>
             </div>
             <p>
-              Blue boxes show faces, green boxes show eyes and red boxes show
-              possible smiles. Try changing the width to see how scale affects
-              detection.
+              Blue marks faces, green marks eye regions and red marks possible
+              smiles. Eye boxes show estimated locations, even during a blink.
+              For best results, face the camera in even light.
             </p>
             <small id="rate"></small>
           </div>
         </div>
         <p>
-          Haar cascades can miss features or draw extra boxes. This demo does
-          not identify people or infer emotions. The sample is an AI-generated portrait of a fictional Indian man.
+          Landmark mode tracks up to three faces. Side views, masks and glare
+          can reduce accuracy. Original mode runs the Python project's Haar
+          cascade settings. This demo does not identify people or infer
+          emotions. The sample is an AI-generated portrait of a fictional Indian
+          man.
         </p>
         <a href="https://github.com/SSaiSathvik/Face-and-Eye-Detection"
           >Python source and examples ↗</a
@@ -322,6 +351,6 @@
     <footer class="wrap">
       © Sai Sathvik Suragani <a href="#home">Back to top ↑</a>
     </footer>
-    <script type="module" src="app.mjs?v=2"></script>
+    <script type="module" src="app.mjs?v=3"></script>
   </body>
 </html>
