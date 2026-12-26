@@ -8,8 +8,22 @@
       content="Sai Sathvik Suragani — Python, C and machine learning. Explore working demos of lossless compression, computer vision and AI chat routing."
     />
     <meta name="theme-color" content="#0d1019" />
+    <link rel="canonical" href="https://ssaisathvik.github.io/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://ssaisathvik.github.io/" />
+    <meta property="og:title" content="Sai Sathvik Suragani · Software &amp; Machine Learning" />
+    <meta property="og:description" content="Try a lossless file compressor, explore local AI model fallback and test face tracking in your browser." />
+    <meta property="og:image" content="https://ssaisathvik.github.io/portfolio-preview.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:alt" content="Sai Sathvik Suragani · Software and Machine Learning" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://ssaisathvik.github.io/portfolio-preview.jpg" />
+    <meta name="twitter:title" content="Sai Sathvik Suragani · Software &amp; Machine Learning" />
+    <meta name="twitter:description" content="Try a lossless file compressor, explore local AI model fallback and test face tracking in your browser." />
     <title>Sai Sathvik Suragani · Software & machine learning</title>
-    <link rel="stylesheet" href="style.css?v=5" />
+    <link rel="stylesheet" href="style.css?v=6" />
     <link rel="icon" href="mark.svg" />
   </head>
   <body>
@@ -53,10 +67,8 @@
               </div>
               <small>C17 &nbsp; / &nbsp; Compression</small>
               <h3>BitPack <span>↗</span></h3>
-              <p>
-                Compress a file and see how each 32 KiB block gets encoded.
-                Download the result as a .bpk archive.
-              </p>
+              <strong class="proof">158 automated checks</strong>
+              <p>Try a file and see which encoding wins for each 32 KiB block.</p>
               <b>Compress a file →</b></a
             >
           </article>
@@ -69,10 +81,8 @@
               </div>
               <small>Python &nbsp; / &nbsp; FastAPI · Ollama</small>
               <h3>Vennela <span>↗</span></h3>
-              <p>
-                Explore how a local AI assistant handles timeouts before and
-                during a reply in a simulated chat.
-              </p>
+              <strong class="proof">Falls back to a smaller model if the first one times out</strong>
+              <p>Simulate a timeout before or during a reply to see when switching is safe.</p>
               <b>Try the chat simulation →</b></a
             >
           </article>
@@ -91,10 +101,8 @@
               </div>
               <small>MediaPipe &nbsp; / &nbsp; OpenCV</small>
               <h3>Face & eye detection <span>↗</span></h3>
-              <p>
-                Detect faces, eyes and smiles in a photo or webcam feed. Image
-                processing stays on your device.
-              </p>
+              <strong class="proof">Tracks up to three faces on your device</strong>
+              <p>Try a photo or webcam feed to see eye regions and possible smiles.</p>
               <b>Run the detector →</b></a
             >
           </article>
@@ -223,11 +231,15 @@
             <button class="btn" id="download">Download .bpk ↓</button>
           </div>
         </div>
-        <p>
-          Each block uses the smallest payload. Huffman includes its frequency
-          table. The archive adds 3 bytes per block and 10 bytes for the
-          signature, terminator and CRC-32. Small or random files may grow.
-        </p>
+        <div class="study">
+          <h3>Case study</h3>
+          <dl>
+            <div><dt>Problem</dt><dd>A single file can contain long runs, ordinary text and sections that barely compress.</dd></div>
+            <div><dt>Decision</dt><dd>I compare run-length encoding, Huffman coding and raw storage for each 32 KiB block. I count the Huffman table before choosing the smallest payload.</dd></div>
+            <div><dt>Result</dt><dd>BitPack stores “ABBA” raw. Repeat it 1,000 times and Huffman wins, turning 4,000 bytes into a 520-byte archive.</dd></div>
+            <div><dt>Limitation</dt><dd>Headers and the checksum add 10 bytes per archive plus 3 per block. Small files can grow.</dd></div>
+          </dl>
+        </div>
         <a href="https://github.com/SSaiSathvik/BitPack"
           >C source and decompression instructions ↗</a
         >
@@ -269,11 +281,15 @@
             aria-label="Simulated conversation"
           ></div>
         </div>
-        <p>
-          Vennela can switch to Gemma 3 1B before the first text arrives. Once a
-          reply has begun, it preserves the partial answer to avoid mixing two
-          responses.
-        </p>
+        <div class="study">
+          <h3>Case study</h3>
+          <dl>
+            <div><dt>Problem</dt><dd>A slow local model can leave someone waiting with an empty chat window.</dd></div>
+            <div><dt>Decision</dt><dd>I retry with Gemma 3 1B only if Gemma 3 4B times out before sending text. Switching mid-sentence could splice two different answers together.</dd></div>
+            <div><dt>Result</dt><dd>An early timeout triggers a second attempt automatically. A later interruption leaves the partial reply visible with a warning.</dd></div>
+            <div><dt>Limitation</dt><dd>The browser simulation uses scripted replies. It demonstrates routing and cannot measure model speed on your hardware.</dd></div>
+          </dl>
+        </div>
         <a href="https://github.com/SSaiSathvik/Vennela"
           >Run Vennela locally ↗</a
         >
@@ -342,14 +358,16 @@
             <small id="rate"></small>
           </div>
         </div>
-        <p>
-          Landmark mode tracks up to three faces. Side views, masks and glare
-          can reduce accuracy. Filtered mode limits eye and smile boxes by
-          position and size. Original mode runs the Python project's Haar
-          cascade settings. This demo does not identify people or infer
-          emotions. The sample is an AI-generated portrait of a fictional Indian
-          man.
-        </p>
+        <p>Original mode uses the Python project’s Haar settings. The sample shows a fictional, AI-generated person. Smile detection does not establish emotion.</p>
+        <div class="study">
+          <h3>Case study</h3>
+          <dl>
+            <div><dt>Problem</dt><dd>A single noisy frame could flash a smile box on and off during a video call.</dd></div>
+            <div><dt>Decision</dt><dd>I smooth the landmark boxes and wait for both mouth corners to signal a smile in two consecutive video frames. This adds a frame of delay.</dd></div>
+            <div><dt>Result</dt><dd>In a 14-frame sample sequence, the tracker cleared all boxes when the face disappeared and confirmed the smile again on the second frame after it returned.</dd></div>
+            <div><dt>Limitation</dt><dd>This check used one synthetic portrait. Glare and side views can still interfere with tracking.</dd></div>
+          </dl>
+        </div>
         <a href="https://github.com/SSaiSathvik/Face-and-Eye-Detection"
           >Python source and examples ↗</a
         >
