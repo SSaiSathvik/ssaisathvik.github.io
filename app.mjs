@@ -294,5 +294,8 @@ function route() {
 }
 preset(3);
 clearChat();
+if (location.hash === "#vision" && new URLSearchParams(location.search).get("detector") === "opencv") {
+  $("engine").value = "filtered";
+}
 route();
 window.addEventListener("hashchange", route);
